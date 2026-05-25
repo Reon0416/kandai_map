@@ -1,0 +1,9 @@
+{
+  "name": "akimeshi-map",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node preview-server.js",
+    "start": "node preview-server.js"
+  }
+}
