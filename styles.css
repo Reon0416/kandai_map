@@ -250,10 +250,33 @@ textarea {
     url("./assets/kandai-map.jpg") center / 100% 100% no-repeat;
 }
 
+.google-map-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.campus-map.google-map {
+  background: #dfe8d7;
+}
+
+.campus-map.google-map .google-map-frame {
+  display: block;
+}
+
 .campus-map.image-map .road,
+.campus-map.google-map .road,
 .campus-map.image-map .campus-block,
+.campus-map.google-map .campus-block,
 .campus-map.image-map .station-block,
-.campus-map.image-map .map-label {
+.campus-map.google-map .station-block,
+.campus-map.image-map .map-label,
+.campus-map.google-map .map-label {
   display: none;
 }
 

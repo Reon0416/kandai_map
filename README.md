@@ -38,6 +38,7 @@ The current MVP has no secrets and does not require environment variables.
 
 - Put the Kandai-area map image at `assets/kandai-map.jpg`.
 - When that file exists, the app uses it as the map background.
+- If that file does not exist, the app shows the Google Maps satellite embed centered on the Kandai-mae area.
 - The current-location button uses browser geolocation and shows the estimated accuracy in meters.
 - The app also calculates the distance from the current location to `ラーメン 豚福 関大前`.
 - Raw latitude/longitude is not saved.

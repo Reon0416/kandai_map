@@ -1,5 +1,6 @@
 const STORAGE_KEY = "akimeshi-map-v2";
 const MAP_IMAGE_URL = "./assets/kandai-map.jpg";
+const MAP_SOURCE_URL = "https://www.google.com/maps/@34.7733218,135.5073553,171m/data=!3m1!1e3?entry=ttu&g_ep=EgoyMDI2MDYwMS4wIKXMDSoASAFQAw%3D%3D";
 
 // Calibrate these values to the exact edges of assets/kandai-map.jpg.
 // User coordinates are used only in the browser and are never saved.
@@ -467,11 +468,13 @@ function detectMapImage() {
   image.onload = () => {
     mapImageAvailable = true;
     $("#campusMap").classList.add("image-map");
+    $("#campusMap").classList.remove("google-map");
     renderPins();
   };
   image.onerror = () => {
     mapImageAvailable = false;
     $("#campusMap").classList.remove("image-map");
+    $("#campusMap").classList.add("google-map");
   };
   image.src = MAP_IMAGE_URL;
 }
