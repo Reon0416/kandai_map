@@ -39,5 +39,6 @@ The current MVP has no secrets and does not require environment variables.
 - Put the Kandai-area map image at `assets/kandai-map.jpg`.
 - When that file exists, the app uses it as the map background.
 - The current-location button uses browser geolocation and shows the estimated accuracy in meters.
+- The app also calculates the distance from the current location to `ラーメン 豚福 関大前`.
 - Raw latitude/longitude is not saved.
 - If the marker position is off, adjust `MAP_BOUNDS` in `app.js` to match the north/south/west/east edges of the image.

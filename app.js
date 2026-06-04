@@ -4,10 +4,10 @@ const MAP_IMAGE_URL = "./assets/kandai-map.jpg";
 // Calibrate these values to the exact edges of assets/kandai-map.jpg.
 // User coordinates are used only in the browser and are never saved.
 const MAP_BOUNDS = {
-  north: 34.77155,
-  south: 34.76825,
-  west: 135.5027,
-  east: 135.5093
+  north: 34.774255,
+  south: 34.771655,
+  west: 135.50454,
+  east: 135.51054
 };
 
 let mapImageAvailable = false;
@@ -52,18 +52,20 @@ const seedStores = [
   },
   {
     id: "menya-maru",
-    name: "麺屋まる",
-    latitude: 34.7708,
-    longitude: 135.5072,
+    name: "ラーメン 豚福 関大前",
+    latitude: 34.773514281988,
+    longitude: 135.50697086963,
+    mapX: 40.5,
+    mapY: 28.5,
     genre: "ラーメン",
-    overview: "油そばと濃厚ラーメンが人気。回転は早いが昼休みは列ができやすい。",
+    overview: "大阪府吹田市千里山東1-14-12のラーメン店。画像マップ上の基準店舗として緯度経度を記録しています。",
     priceMin: 750,
     priceMax: 1050,
     averagePrice: 880,
     openingHours: "11:00〜22:00",
     waitTime: 15,
     lastUpdatedAt: "12:18",
-    googleMapUrl: "https://www.google.com/maps/search/?api=1&query=%E9%BA%BA%E5%B1%8B+%E9%96%A2%E5%A4%A7%E5%89%8D",
+    googleMapUrl: "https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%83%BC%E3%83%A1%E3%83%B3%20%E8%B1%9A%E7%A6%8F%20%E9%96%A2%E5%A4%A7%E5%89%8D",
     hasStudentDiscount: false,
     studentDiscountDescription: "",
     studentDiscountCondition: "",
@@ -361,11 +363,32 @@ function latLngToMapPercent(latitude, longitude) {
 }
 
 function mapPositionForStore(store) {
+  if (mapImageAvailable && Number.isFinite(store.mapX) && Number.isFinite(store.mapY)) {
+    return { x: store.mapX, y: store.mapY };
+  }
   if (mapImageAvailable && Number.isFinite(store.latitude) && Number.isFinite(store.longitude)) {
     const position = latLngToMapPercent(store.latitude, store.longitude);
     return { x: clamp(position.x, 0, 100), y: clamp(position.y, 0, 100) };
   }
   return { x: store.x, y: store.y };
+}
+
+function distanceMeters(a, b) {
+  const earthRadius = 6371000;
+  const toRad = (value) => (value * Math.PI) / 180;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLng = toRad(b.longitude - a.longitude);
+  const lat1 = toRad(a.latitude);
+  const lat2 = toRad(b.latitude);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * earthRadius * Math.asin(Math.sqrt(h));
+}
+
+function distanceLabel(meters) {
+  if (meters < 1000) return `約${Math.round(meters)}m`;
+  return `約${(meters / 1000).toFixed(1)}km`;
 }
 
 function setLocationStatus(message) {
@@ -376,6 +399,9 @@ function setLocationStatus(message) {
 function showUserPosition(position) {
   const { latitude, longitude, accuracy } = position.coords;
   const mapPosition = latLngToMapPercent(latitude, longitude);
+  const userPoint = { latitude, longitude };
+  const butafuku = stores.find((store) => store.id === "menya-maru");
+  const butafukuDistance = butafuku ? distanceMeters(userPoint, butafuku) : null;
   const marker = $("#userMarker");
   marker.style.left = `${clamp(mapPosition.x, 0, 100)}%`;
   marker.style.top = `${clamp(mapPosition.y, 0, 100)}%`;
@@ -387,7 +413,8 @@ function showUserPosition(position) {
     setLocationStatus(`範囲外の可能性があります（精度 約${Math.round(accuracy)}m）`);
     return;
   }
-  setLocationStatus(`現在地を表示中（精度 約${Math.round(accuracy)}m）`);
+  const distanceText = butafukuDistance === null ? "" : ` / 豚福まで${distanceLabel(butafukuDistance)}`;
+  setLocationStatus(`現在地を表示中（精度 約${Math.round(accuracy)}m${distanceText}）`);
 }
 
 function locateUser() {
