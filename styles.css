@@ -215,8 +215,21 @@ textarea {
   position: absolute;
   z-index: 6;
   display: flex;
+  align-items: center;
   gap: 8px;
   padding: 12px;
+}
+
+.location-status {
+  max-width: min(56vw, 360px);
+  border-radius: 999px;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(23, 33, 29, 0.12);
+  white-space: normal;
 }
 
 .campus-map {
@@ -229,6 +242,19 @@ textarea {
     linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px) 0 0 / 36px 36px,
     linear-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px) 0 0 / 36px 36px,
     #dfe8d7;
+}
+
+.campus-map.image-map {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)),
+    url("./assets/kandai-map.jpg") center / 100% 100% no-repeat;
+}
+
+.campus-map.image-map .road,
+.campus-map.image-map .campus-block,
+.campus-map.image-map .station-block,
+.campus-map.image-map .map-label {
+  display: none;
 }
 
 .road {
@@ -345,18 +371,41 @@ textarea {
   position: absolute;
   left: 39%;
   top: 38%;
-  z-index: 4;
-  width: 20px;
-  height: 20px;
+  z-index: 7;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
   border: 4px solid white;
   border-radius: 50%;
   background: #2367f2;
-  box-shadow: 0 0 0 10px rgba(35, 103, 242, 0.16);
+  box-shadow: 0 0 0 12px rgba(35, 103, 242, 0.18), 0 10px 24px rgba(23, 33, 29, 0.25);
   opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
 }
 
 .user-marker.visible {
   opacity: 1;
+}
+
+.user-marker.out-of-bounds {
+  background: #7c8581;
+  box-shadow: 0 0 0 12px rgba(124, 133, 129, 0.18), 0 10px 24px rgba(23, 33, 29, 0.25);
+}
+
+.user-marker span {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  border-radius: 999px;
+  padding: 3px 7px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 900;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .list-header {

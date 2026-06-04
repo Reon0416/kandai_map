@@ -1,4 +1,16 @@
 const STORAGE_KEY = "akimeshi-map-v2";
+const MAP_IMAGE_URL = "./assets/kandai-map.jpg";
+
+// Calibrate these values to the exact edges of assets/kandai-map.jpg.
+// User coordinates are used only in the browser and are never saved.
+const MAP_BOUNDS = {
+  north: 34.77155,
+  south: 34.76825,
+  west: 135.5027,
+  east: 135.5093
+};
+
+let mapImageAvailable = false;
 
 const seedStores = [
   {
@@ -338,6 +350,105 @@ function yen(value) {
   return value === null || value === undefined || value === "" ? "情報なし" : `${Number(value).toLocaleString()}円`;
 }
 
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function latLngToMapPercent(latitude, longitude) {
+  const x = ((longitude - MAP_BOUNDS.west) / (MAP_BOUNDS.east - MAP_BOUNDS.west)) * 100;
+  const y = ((MAP_BOUNDS.north - latitude) / (MAP_BOUNDS.north - MAP_BOUNDS.south)) * 100;
+  return { x, y, inBounds: x >= 0 && x <= 100 && y >= 0 && y <= 100 };
+}
+
+function mapPositionForStore(store) {
+  if (mapImageAvailable && Number.isFinite(store.latitude) && Number.isFinite(store.longitude)) {
+    const position = latLngToMapPercent(store.latitude, store.longitude);
+    return { x: clamp(position.x, 0, 100), y: clamp(position.y, 0, 100) };
+  }
+  return { x: store.x, y: store.y };
+}
+
+function setLocationStatus(message) {
+  const target = $("#locationStatus");
+  if (target) target.textContent = message;
+}
+
+function showUserPosition(position) {
+  const { latitude, longitude, accuracy } = position.coords;
+  const mapPosition = latLngToMapPercent(latitude, longitude);
+  const marker = $("#userMarker");
+  marker.style.left = `${clamp(mapPosition.x, 0, 100)}%`;
+  marker.style.top = `${clamp(mapPosition.y, 0, 100)}%`;
+  marker.classList.add("visible");
+  marker.classList.toggle("out-of-bounds", !mapPosition.inBounds);
+  $("#userAccuracy").textContent = `${Math.round(accuracy)}m`;
+
+  if (!mapPosition.inBounds) {
+    setLocationStatus(`範囲外の可能性があります（精度 約${Math.round(accuracy)}m）`);
+    return;
+  }
+  setLocationStatus(`現在地を表示中（精度 約${Math.round(accuracy)}m）`);
+}
+
+function locateUser() {
+  if (!("geolocation" in navigator)) {
+    setLocationStatus("この端末では位置情報を取得できません");
+    return;
+  }
+
+  setLocationStatus("現在地を取得中...");
+  let bestPosition = null;
+  let watchId = null;
+  let finished = false;
+
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    if (bestPosition) showUserPosition(bestPosition);
+    else setLocationStatus("現在地を取得できませんでした");
+  };
+
+  watchId = navigator.geolocation.watchPosition(
+    (position) => {
+      if (!bestPosition || position.coords.accuracy < bestPosition.coords.accuracy) {
+        bestPosition = position;
+      }
+      if (bestPosition.coords.accuracy <= 20) finish();
+    },
+    (error) => {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      const messages = {
+        1: "位置情報が許可されていません",
+        2: "位置情報を特定できません",
+        3: "位置情報の取得がタイムアウトしました"
+      };
+      setLocationStatus(messages[error.code] || "位置情報を取得できませんでした");
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 12000
+    }
+  );
+
+  window.setTimeout(finish, 7000);
+}
+
+function detectMapImage() {
+  const image = new Image();
+  image.onload = () => {
+    mapImageAvailable = true;
+    $("#campusMap").classList.add("image-map");
+    renderPins();
+  };
+  image.onerror = () => {
+    mapImageAvailable = false;
+    $("#campusMap").classList.remove("image-map");
+  };
+  image.src = MAP_IMAGE_URL;
+}
+
 function priceRange(store) {
   if (!store.priceMin && !store.priceMax) return "情報なし";
   return `${yen(store.priceMin)}〜${yen(store.priceMax)}`;
@@ -376,10 +487,11 @@ function renderFilterOptions() {
 function renderPins() {
   $("#pinLayer").innerHTML = "";
   visibleStores().forEach((store) => {
+    const position = mapPositionForStore(store);
     const button = document.createElement("button");
     button.className = `store-pin ${crowdLevel(store.waitTime)} ${selectedStoreId === store.id ? "selected" : ""}`;
-    button.style.left = `${store.x}%`;
-    button.style.top = `${store.y}%`;
+    button.style.left = `${position.x}%`;
+    button.style.top = `${position.y}%`;
     button.type = "button";
     button.innerHTML = `<strong>${pinLabel(store.waitTime)}</strong><span>${store.name}</span>`;
     button.addEventListener("click", () => openDetail(store.id));
@@ -587,6 +699,7 @@ function closePanels() {
 
 renderAdminWaitOptions();
 render();
+detectMapImage();
 
 $$(".main-tabs button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
 ["genreFilter", "priceFilter", "paymentFilter", "studentDiscountFilter", "takeoutFilter", "emptyOnlyFilter", "sortSelect"].forEach((id) => {
@@ -605,7 +718,7 @@ $("#resetFilters").addEventListener("click", () => {
   renderPins();
   renderList();
 });
-$("#locateButton").addEventListener("click", () => $("#userMarker").classList.add("visible"));
+$("#locateButton").addEventListener("click", locateUser);
 $("#sheetClose").addEventListener("click", closePanels);
 $("#scrim").addEventListener("click", closePanels);
 $("#adminToggle").addEventListener("click", () => {

@@ -48,6 +48,7 @@
         <div class="map-actions">
           <button class="soft-button" id="locateButton" type="button">現在地</button>
           <button class="soft-button" id="resetFilters" type="button">条件クリア</button>
+          <span class="location-status" id="locationStatus" role="status" aria-live="polite"></span>
         </div>
         <div class="campus-map" id="campusMap">
           <div class="road road-main"></div>
@@ -56,7 +57,7 @@
           <div class="campus-block">大学</div>
           <div class="station-block">駅</div>
           <div class="map-label gate">正門</div>
-          <div class="user-marker" id="userMarker"></div>
+          <div class="user-marker" id="userMarker"><span id="userAccuracy"></span></div>
           <div id="pinLayer"></div>
         </div>
       </section>

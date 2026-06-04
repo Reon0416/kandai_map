@@ -33,3 +33,11 @@ vercel --prod
 ```
 
 The current MVP has no secrets and does not require environment variables.
+
+## Custom map image and location
+
+- Put the Kandai-area map image at `assets/kandai-map.jpg`.
+- When that file exists, the app uses it as the map background.
+- The current-location button uses browser geolocation and shows the estimated accuracy in meters.
+- Raw latitude/longitude is not saved.
+- If the marker position is off, adjust `MAP_BOUNDS` in `app.js` to match the north/south/west/east edges of the image.
